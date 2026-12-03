@@ -52,11 +52,11 @@ NOMBRE_CORTO.SeriousDlqin2yrs = 'Moroso'
 NOMBRE_CORTO.id = 'ID'
 NOMBRE_CORTO.id_cliente = 'ID'
 
-/** Colores por nivel de riesgo: tonos sobrios (verde, ocre, burdeos). */
+/** Colores por nivel de riesgo (verde, ámbar y rojo institucionales). */
 export const RIESGO = {
-  Bajo: { texto: 'text-bajo', hex: '#3f6b4e', fondo: '#eef3ef' },
-  Medio: { texto: 'text-medio', hex: '#9a6b1f', fondo: '#f6f0e4' },
-  Alto: { texto: 'text-alto', hex: '#8c2f39', fondo: '#f5e9ea' },
+  Bajo: { hex: '#2e7d4f', fondo: '#e8f3ec' },
+  Medio: { hex: '#b7791f', fondo: '#fbf1e1' },
+  Alto: { hex: '#b42318', fondo: '#fbe9e7' },
 }
 
 /** Umbrales de riesgo (los mismos que en backend/config.py). */

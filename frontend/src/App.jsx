@@ -1,5 +1,5 @@
 import { Route, Routes } from 'react-router-dom'
-import Sidebar from './components/Sidebar'
+import Navegacion from './components/Navegacion'
 import Dashboard from './pages/Dashboard'
 import Explorar from './pages/Explorar'
 import Modelo from './pages/Modelo'
@@ -8,15 +8,15 @@ import CargaMasiva from './pages/CargaMasiva'
 import Historial from './pages/Historial'
 
 function NoEncontrada() {
-  return <p className="py-20 font-serif text-gris italic">Página no encontrada.</p>
+  return <p className="py-20 text-center text-gris">Página no encontrada.</p>
 }
 
 export default function App() {
   return (
     <div className="min-h-screen">
-      <Sidebar />
-      <main className="px-4 py-8 sm:px-8 lg:ml-72 lg:px-12 lg:py-10">
-        <div className="mx-auto max-w-6xl">
+      <Navegacion />
+      <main className="px-4 pt-20 pb-10 sm:px-6 lg:ml-60 lg:px-8 lg:pt-22">
+        <div className="mx-auto max-w-7xl">
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/explorar" element={<Explorar />} />

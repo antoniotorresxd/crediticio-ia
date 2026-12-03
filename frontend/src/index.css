@@ -1,37 +1,35 @@
 @import "tailwindcss";
 
-/* Tipografías autoalojadas (no dependen de servicios externos) */
-@import "@fontsource-variable/source-serif-4/opsz.css";
-@import "@fontsource-variable/source-serif-4/opsz-italic.css";
+/* Tipografía autoalojada (no depende de servicios externos) */
 @import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/400-italic.css";
 @import "@fontsource/ibm-plex-sans/500.css";
 @import "@fontsource/ibm-plex-sans/600.css";
 
 /*
- * Estilo académico: papel, tinta, serif para títulos y sans para datos.
- * Los colores se definen como tokens para usarlos con utilidades de Tailwind
- * (bg-papel, text-tinta, border-regla, text-acento, etc.).
+ * Tema "panel institucional": una sola tipografía sans, superficies blancas,
+ * bordes finos y un azul institucional como único color de acento.
+ * Los tokens se usan como utilidades de Tailwind (bg-fondo, text-marino, border-borde...).
  */
 @theme {
-  --font-serif: "Source Serif 4 Variable", "Georgia", "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
 
-  --color-papel: #fbfaf6;      /* fondo general */
-  --color-hoja: #ffffff;       /* superficies */
-  --color-tinta: #1d1d1b;      /* texto principal */
-  --color-gris: #5c5a55;       /* texto secundario */
-  --color-tenue: #8a8780;      /* notas y ejes */
-  --color-regla: #d9d5cc;      /* líneas finas */
-  --color-acento: #1f3a5f;     /* azul tinta */
-  --color-acento-claro: #e8edf3;
-  --color-bajo: #3f6b4e;
-  --color-medio: #9a6b1f;
-  --color-alto: #8c2f39;
+  --color-fondo: #f4f6f8;        /* fondo de la página */
+  --color-superficie: #ffffff;   /* tarjetas y paneles */
+  --color-texto: #1f2933;        /* texto principal */
+  --color-gris: #52606d;         /* texto secundario */
+  --color-tenue: #8492a6;        /* notas, ejes, placeholders */
+  --color-borde: #e1e5ea;        /* bordes finos */
+  --color-suave: #f7f9fb;        /* encabezados de tabla, hover */
+  --color-marino: #0c447c;       /* barra superior */
+  --color-acento: #185fa5;       /* azul institucional */
+  --color-acento-claro: #e6f1fb;
+  --color-bajo: #2e7d4f;
+  --color-medio: #b7791f;
+  --color-alto: #b42318;
 }
 
 body {
-  @apply bg-papel font-sans text-tinta antialiased;
+  @apply bg-fondo font-sans text-texto antialiased;
 }
 
 .tabular {
@@ -39,33 +37,19 @@ body {
 }
 
 @layer components {
-  /* Rótulo en versalitas para encabezados de tabla y etiquetas */
-  .rotulo {
-    @apply text-[11px] font-medium tracking-[0.08em] text-gris uppercase;
-  }
-
-  /* Campos de formulario: rectangulares, borde fino */
+  /* Campos de formulario */
   .entrada {
-    @apply block w-full rounded-[2px] border border-regla bg-hoja px-3 py-2 text-sm text-tinta placeholder:text-tenue focus:border-acento focus:ring-1 focus:ring-acento focus:outline-none;
+    @apply block w-full rounded-md border border-borde bg-superficie px-3 py-2 text-sm text-texto placeholder:text-tenue focus:border-acento focus:ring-2 focus:ring-acento/20 focus:outline-none;
   }
 
-  /* Tabla estilo booktabs: reglas gruesas arriba/abajo, fina bajo el encabezado */
+  /* Tablas de datos: encabezado gris claro y filas separadas por líneas finas */
   .tabla {
     @apply w-full border-collapse text-sm tabular-nums;
   }
-  .tabla thead tr {
-    @apply border-t-[1.5px] border-b border-tinta;
-  }
   .tabla thead th {
-    @apply px-3 py-2 text-left text-[11px] font-medium tracking-[0.06em] whitespace-nowrap text-gris uppercase;
-  }
-  .tabla tbody tr:last-child {
-    @apply border-b-[1.5px] border-b-tinta;
+    @apply border-y border-borde bg-suave px-3 py-2 text-left text-xs font-medium whitespace-nowrap text-gris;
   }
   .tabla tbody td {
-    @apply px-3 py-1.5 whitespace-nowrap;
-  }
-  .tabla tbody tr + tr {
-    @apply border-t border-regla/60;
+    @apply border-b border-borde px-3 py-2 whitespace-nowrap;
   }
 }

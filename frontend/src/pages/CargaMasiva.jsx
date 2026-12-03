@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react'
+import { Download, FileSpreadsheet, Loader2, UploadCloud } from 'lucide-react'
 import { api } from '../api'
 import { NOMBRE_CORTO, RIESGO, VARIABLES, formatoNumero } from '../constantes'
-import { Apartado, Boton, Cifra, Cifras, Encabezado, MensajeError, NivelRiesgo } from '../components/ui'
+import { Boton, Encabezado, Indicador, MensajeError, NivelRiesgo, Panel } from '../components/ui'
 
-/** Sección 5: sube un CSV, evalúa todos los clientes y permite descargar los resultados. */
+/** Evaluación por lote: sube un CSV, evalúa todos los clientes y permite descargar los resultados. */
 export default function CargaMasiva() {
   const [archivo, setArchivo] = useState(null)
   const [resultado, setResultado] = useState(null)
@@ -32,54 +33,57 @@ export default function CargaMasiva() {
 
   return (
     <>
-      <Encabezado numero={5} titulo="Evaluación por lote"
-        descripcion="Estimación del riesgo para un conjunto de solicitantes a partir de un archivo CSV. Los resultados pueden descargarse en el mismo formato." />
+      <Encabezado titulo="Evaluación por lote" descripcion="Sube un archivo CSV para evaluar varios clientes a la vez y descargar los resultados." />
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_340px]">
-        <Apartado numero="5.1" titulo="Archivo de entrada">
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+        <Panel titulo="Archivo CSV">
           <div
             onClick={() => entrada.current.click()}
             onDragOver={(e) => { e.preventDefault(); setArrastrando(true) }}
             onDragLeave={() => setArrastrando(false)}
             onDrop={(e) => { e.preventDefault(); setArrastrando(false); seleccionar(e.dataTransfer.files[0]) }}
-            className={`cursor-pointer border border-dashed px-6 py-10 text-center transition-colors ${
-              arrastrando ? 'border-acento bg-acento-claro' : 'border-gris/50 bg-hoja hover:border-acento'
+            className={`flex cursor-pointer flex-col items-center rounded-md border border-dashed px-6 py-10 text-center transition-colors ${
+              arrastrando ? 'border-acento bg-acento-claro' : 'border-tenue/60 hover:border-acento hover:bg-suave'
             }`}
           >
-            <p className="font-serif text-[16px]">Arrastre aquí un archivo CSV o <span className="text-acento underline underline-offset-2">selecciónelo</span></p>
-            <p className="mt-1 text-xs text-tenue">Tamaño máximo: 50 MB</p>
+            <UploadCloud className="h-8 w-8 text-acento" strokeWidth={1.5} />
+            <p className="mt-3 text-sm font-medium">Arrastra un archivo aquí o haz clic para seleccionarlo</p>
+            <p className="mt-1 text-xs text-tenue">Formato CSV · máximo 50 MB</p>
             <input ref={entrada} type="file" accept=".csv" className="hidden" onChange={(e) => seleccionar(e.target.files[0])} />
           </div>
 
           {archivo && (
-            <div className="mt-4 flex flex-col gap-3 border-y border-regla py-3 sm:flex-row sm:items-center">
+            <div className="mt-4 flex flex-col gap-3 rounded-md border border-borde bg-suave px-4 py-3 sm:flex-row sm:items-center">
+              <FileSpreadsheet className="h-5 w-5 text-acento" strokeWidth={1.75} />
               <div className="flex-1 text-sm">
                 <p className="font-medium">{archivo.name}</p>
                 <p className="text-xs text-gris">{(archivo.size / 1024).toFixed(1)} KB</p>
               </div>
-              <Boton onClick={evaluar} disabled={enviando}>{enviando ? 'Procesando…' : 'Evaluar archivo'}</Boton>
+              <Boton onClick={evaluar} disabled={enviando}>
+                {enviando && <Loader2 className="h-4 w-4 animate-spin" />}
+                {enviando ? 'Evaluando…' : 'Evaluar archivo'}
+              </Boton>
             </div>
           )}
           {error && <div className="mt-4"><MensajeError mensaje={error} /></div>}
-        </Apartado>
+        </Panel>
 
-        <Apartado numero="5.2" titulo="Formato requerido">
-          <p className="text-sm leading-relaxed text-gris">El archivo debe contener las siguientes columnas, con sus nombres originales:</p>
-          <table className="tabla mt-3 text-xs">
-            <tbody>
-              {VARIABLES.map((v) => (
-                <tr key={v.clave}>
-                  <td className="max-w-[180px] truncate px-0! font-mono text-[11px]" title={v.clave}>{v.clave}</td>
-                  <td className="pr-0! text-right text-gris">{v.corto}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="mt-3 text-xs leading-relaxed text-gris">Puede incluir una columna <code>id_cliente</code>; el resto de columnas se ignora.</p>
-          <a href="/ejemplo_lote.csv" download className="mt-3 inline-block text-sm text-acento underline underline-offset-2">
-            Descargar archivo de ejemplo (25 registros)
+        <Panel titulo="Formato requerido" subtitulo="Columnas con su nombre original en inglés">
+          <ul className="space-y-1.5 text-xs">
+            {VARIABLES.map((v) => (
+              <li key={v.clave} className="flex justify-between gap-3">
+                <code className="truncate text-texto" title={v.clave}>{v.clave}</code>
+                <span className="shrink-0 text-gris">{v.corto}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 border-t border-borde pt-3 text-xs leading-relaxed text-gris">
+            Puede incluir una columna <code>id_cliente</code>; las demás columnas se ignoran.
+          </p>
+          <a href="/ejemplo_lote.csv" download className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-acento hover:underline">
+            <Download className="h-4 w-4" /> Descargar CSV de ejemplo
           </a>
-        </Apartado>
+        </Panel>
       </div>
 
       {resultado && <Resultados resultado={resultado} />}
@@ -90,54 +94,53 @@ export default function CargaMasiva() {
 function Resultados({ resultado }) {
   const variables = VARIABLES.map((v) => v.clave)
   const { Bajo, Medio, Alto } = resultado.resumen
-  const pct = (n) => `${((100 * n) / resultado.total).toFixed(1)} %`
+  const pct = (n) => `${((100 * n) / resultado.total).toFixed(1)} % del total`
   return (
-    <Apartado numero="5.3" titulo="Resultados" className="mt-12">
-      <Cifras>
-        <Cifra titulo="Solicitantes evaluados" valor={formatoNumero(resultado.total)}
+    <div className="mt-6 space-y-6">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Indicador titulo="Clientes evaluados" valor={formatoNumero(resultado.total)}
           detalle={`Probabilidad media: ${(resultado.probabilidad_media * 100).toFixed(1)} %`} />
-        <Cifra titulo="Riesgo bajo" valor={formatoNumero(Bajo)} detalle={pct(Bajo)} color={RIESGO.Bajo.hex} />
-        <Cifra titulo="Riesgo medio" valor={formatoNumero(Medio)} detalle={pct(Medio)} color={RIESGO.Medio.hex} />
-        <Cifra titulo="Riesgo alto" valor={formatoNumero(Alto)} detalle={pct(Alto)} color={RIESGO.Alto.hex} />
-      </Cifras>
+        <Indicador titulo="Riesgo bajo" valor={formatoNumero(Bajo)} detalle={pct(Bajo)} color={RIESGO.Bajo.hex} />
+        <Indicador titulo="Riesgo medio" valor={formatoNumero(Medio)} detalle={pct(Medio)} color={RIESGO.Medio.hex} />
+        <Indicador titulo="Riesgo alto" valor={formatoNumero(Alto)} detalle={pct(Alto)} color={RIESGO.Alto.hex} />
+      </div>
 
-      <div className="mt-8 mb-2 flex flex-wrap items-end justify-between gap-3">
-        <p className="font-serif text-[15px]">
-          <span className="font-semibold">Tabla 4.</span>{' '}
-          <span className="italic">
-            Probabilidad estimada por solicitante
-            {resultado.mostrados < resultado.total && ` (primeras ${formatoNumero(resultado.mostrados)} de ${formatoNumero(resultado.total)} filas)`}
-          </span>
-        </p>
-        <a href={resultado.descarga} download><Boton>Descargar resultados (CSV)</Boton></a>
-      </div>
-      <div className="max-h-[560px] overflow-auto">
-        <table className="tabla">
-          <thead className="sticky top-0 bg-papel">
-            <tr>
-              <th>ID</th>
-              <th className="text-right!">Prob.</th>
-              <th>Riesgo</th>
-              <th>Factor principal</th>
-              {variables.map((c) => <th key={c} className="text-right!">{NOMBRE_CORTO[c] || c}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {resultado.resultados.map((fila, i) => (
-              <tr key={i} className="hover:bg-[#f4f1ea]">
-                <td className="text-tenue">{fila.id_cliente}</td>
-                <td className="text-right font-semibold" style={{ color: RIESGO[fila.nivel_riesgo].hex }}>
-                  {(fila.probabilidad * 100).toFixed(1)} %
-                </td>
-                <td><NivelRiesgo nivel={fila.nivel_riesgo} /></td>
-                <td className="text-gris">{fila.factor_1 || '—'}</td>
-                {variables.map((c) => <td key={c} className="text-right">{formatoNumero(fila[c], 3)}</td>)}
+      <Panel
+        titulo="Resultados por cliente"
+        sinRelleno
+        subtitulo={resultado.mostrados < resultado.total
+          ? `Mostrando ${formatoNumero(resultado.mostrados)} de ${formatoNumero(resultado.total)} filas; el CSV contiene todas`
+          : `${formatoNumero(resultado.total)} filas`}
+        accion={<a href={resultado.descarga} download><Boton><Download className="h-4 w-4" /> Descargar CSV</Boton></a>}
+        nota="Un guion (—) indica un valor faltante, que se completó con la mediana antes de evaluar."
+      >
+        <div className="max-h-[560px] overflow-auto">
+          <table className="tabla">
+            <thead className="sticky top-0">
+              <tr>
+                <th className="pl-5!">ID</th>
+                <th className="text-right!">Probabilidad</th>
+                <th>Riesgo</th>
+                <th>Factor principal</th>
+                {variables.map((c) => <th key={c} className="text-right! last:pr-5!">{NOMBRE_CORTO[c] || c}</th>)}
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-2 text-xs text-tenue">Un guion (—) en una variable indica un valor faltante, imputado con la mediana antes de la estimación.</p>
-    </Apartado>
+            </thead>
+            <tbody>
+              {resultado.resultados.map((fila, i) => (
+                <tr key={i} className="hover:bg-suave">
+                  <td className="pl-5! text-tenue">{fila.id_cliente}</td>
+                  <td className="text-right font-semibold" style={{ color: RIESGO[fila.nivel_riesgo].hex }}>
+                    {(fila.probabilidad * 100).toFixed(1)} %
+                  </td>
+                  <td><NivelRiesgo nivel={fila.nivel_riesgo} /></td>
+                  <td className="text-gris">{fila.factor_1 || '—'}</td>
+                  {variables.map((c) => <td key={c} className="text-right last:pr-5!">{formatoNumero(fila[c], 3)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Panel>
+    </div>
   )
 }

@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
+import { Loader2 } from 'lucide-react'
 import { api } from '../api'
 import { VARIABLES } from '../constantes'
-import { Boton, Encabezado, MensajeError } from '../components/ui'
+import { Boton, Encabezado, MensajeError, Panel } from '../components/ui'
 import ResultadoRiesgo from '../components/ResultadoRiesgo'
 
 const VACIO = Object.fromEntries(VARIABLES.map((v) => [v.clave, '']))
@@ -12,7 +13,7 @@ const EJEMPLO_RIESGOSO = {
   NumberOfTimes90DaysLate: '1', 'NumberOfTime60-89DaysPastDueNotWorse': '1', MonthlyIncome: '2800', DebtRatio: '0.6',
 }
 
-/** Sección 4: formulario para evaluar a un solicitante. */
+/** Formulario para evaluar a un cliente y ver su nivel de riesgo. */
 export default function Evaluar() {
   const [valores, setValores] = useState(VACIO)
   const [resultado, setResultado] = useState(null)
@@ -45,62 +46,57 @@ export default function Evaluar() {
 
   return (
     <>
-      <Encabezado numero={4} titulo="Evaluación individual"
-        descripcion="Introduzca las características del solicitante para estimar su probabilidad de presentar un atraso de 90 días o más en los próximos dos años." />
+      <Encabezado titulo="Evaluar cliente" descripcion="Captura los datos del solicitante para estimar su probabilidad de atraso de 90 días o más en los próximos dos años.">
+        <div className="flex gap-2">
+          <Boton variante="secundario" type="button" onClick={() => setValores(EJEMPLO)}>Ejemplo riesgo bajo</Boton>
+          <Boton variante="secundario" type="button" onClick={() => setValores(EJEMPLO_RIESGOSO)}>Ejemplo riesgo alto</Boton>
+        </div>
+      </Encabezado>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_420px]">
-        <form onSubmit={enviar}>
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="font-serif text-xl font-semibold">Datos del solicitante</h2>
-            <p className="text-sm text-gris">
-              Casos de ejemplo:{' '}
-              <button type="button" onClick={() => setValores(EJEMPLO)} className="text-acento underline underline-offset-2">riesgo bajo</button>
-              {' · '}
-              <button type="button" onClick={() => setValores(EJEMPLO_RIESGOSO)} className="text-acento underline underline-offset-2">riesgo alto</button>
-            </p>
-          </div>
-
-          <div className="border-t border-tinta">
-            {VARIABLES.map((v, i) => (
-              <label key={v.clave} className="grid gap-x-6 gap-y-1.5 border-b border-regla py-3.5 sm:grid-cols-[1fr_200px] sm:items-center">
-                <span>
-                  <span className="text-sm font-medium">
-                    <span className="tabular mr-2 font-serif text-tenue">{i + 1}.</span>{v.nombre}
-                    {v.opcional && <span className="ml-2 text-xs font-normal text-tenue italic">(opcional)</span>}
+      <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
+        <Panel titulo="Datos del solicitante" subtitulo="Los campos opcionales se completan con la mediana si se dejan vacíos">
+          <form onSubmit={enviar}>
+            <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              {VARIABLES.map((v) => (
+                <label key={v.clave} className="block">
+                  <span className="flex items-baseline justify-between text-sm font-medium">
+                    {v.nombre}
+                    {v.opcional && <span className="text-xs font-normal text-tenue">Opcional</span>}
                   </span>
-                  <span className="mt-0.5 block pl-6 text-xs leading-relaxed text-gris">{v.descripcion}</span>
-                  {erroresCampo[v.clave] && <span className="mt-1 block pl-6 text-xs text-alto">{erroresCampo[v.clave]}</span>}
-                </span>
-                <input
-                  type="number" step={v.paso} min="0" required={!v.opcional}
-                  value={valores[v.clave]} placeholder={String(v.ejemplo)}
-                  onChange={(e) => cambiar(v.clave, e.target.value)}
-                  className={`entrada tabular text-right ${erroresCampo[v.clave] ? 'border-alto' : ''}`}
-                />
-              </label>
-            ))}
-          </div>
+                  <span className="mb-1.5 block text-xs leading-relaxed text-gris">{v.descripcion}</span>
+                  <input
+                    type="number" step={v.paso} min="0" required={!v.opcional}
+                    value={valores[v.clave]} placeholder={String(v.ejemplo)}
+                    onChange={(e) => cambiar(v.clave, e.target.value)}
+                    className={`entrada tabular ${erroresCampo[v.clave] ? 'border-alto' : ''}`}
+                  />
+                  {erroresCampo[v.clave] && <span className="mt-1 block text-xs text-alto">{erroresCampo[v.clave]}</span>}
+                </label>
+              ))}
+            </div>
+            {error && <div className="mt-5"><MensajeError mensaje={error} /></div>}
+            <div className="mt-6 flex gap-2 border-t border-borde pt-5">
+              <Boton type="submit" disabled={enviando}>
+                {enviando && <Loader2 className="h-4 w-4 animate-spin" />}
+                {enviando ? 'Evaluando…' : 'Evaluar riesgo'}
+              </Boton>
+              <Boton type="button" variante="secundario" onClick={() => { setValores(VACIO); setResultado(null); setError(null) }}>
+                Limpiar
+              </Boton>
+            </div>
+          </form>
+        </Panel>
 
-          {error && <div className="mt-5"><MensajeError mensaje={error} /></div>}
-          <div className="mt-6 flex gap-2">
-            <Boton type="submit" disabled={enviando}>{enviando ? 'Calculando…' : 'Estimar riesgo'}</Boton>
-            <Boton type="button" variante="secundario" onClick={() => { setValores(VACIO); setResultado(null); setError(null) }}>
-              Limpiar formulario
-            </Boton>
-          </div>
-        </form>
-
-        <div ref={panelResultado} className="lg:sticky lg:top-10 lg:self-start">
-          <div className="border border-regla bg-hoja p-6">
-            <h2 className="mb-4 font-serif text-xl font-semibold">Resultado</h2>
+        <div ref={panelResultado} className="lg:sticky lg:top-20 lg:self-start">
+          <Panel titulo="Resultado">
             {resultado ? (
               <ResultadoRiesgo resultado={resultado} />
             ) : (
-              <p className="py-12 font-serif text-[15px] leading-relaxed text-gris italic">
-                El resultado aparecerá aquí una vez que se complete el formulario y se pulse «Estimar riesgo».
+              <p className="py-14 text-center text-sm text-tenue">
+                Completa el formulario y presiona «Evaluar riesgo» para ver el resultado.
               </p>
             )}
-          </div>
+          </Panel>
         </div>
       </div>
     </>
