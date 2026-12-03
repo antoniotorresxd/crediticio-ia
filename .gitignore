@@ -1,0 +1,17 @@
+# Dataset (descargar de Kaggle, ver README)
+data/*.csv
+data/*.xls
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+backend/models/
+backend/db/
+
+# Node
+node_modules/
+frontend/dist/
+
+.DS_Store
