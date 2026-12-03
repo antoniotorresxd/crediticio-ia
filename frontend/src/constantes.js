@@ -52,12 +52,15 @@ NOMBRE_CORTO.SeriousDlqin2yrs = 'Moroso'
 NOMBRE_CORTO.id = 'ID'
 NOMBRE_CORTO.id_cliente = 'ID'
 
-/** Colores por nivel de riesgo (clases de Tailwind y color hex para gráficas). */
+/** Colores por nivel de riesgo: tonos sobrios (verde, ocre, burdeos). */
 export const RIESGO = {
-  Bajo: { clase: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', hex: '#10b981' },
-  Medio: { clase: 'bg-amber-50 text-amber-700 ring-amber-600/20', hex: '#f59e0b' },
-  Alto: { clase: 'bg-rose-50 text-rose-700 ring-rose-600/20', hex: '#f43f5e' },
+  Bajo: { texto: 'text-bajo', hex: '#3f6b4e', fondo: '#eef3ef' },
+  Medio: { texto: 'text-medio', hex: '#9a6b1f', fondo: '#f6f0e4' },
+  Alto: { texto: 'text-alto', hex: '#8c2f39', fondo: '#f5e9ea' },
 }
+
+/** Umbrales de riesgo (los mismos que en backend/config.py). */
+export const UMBRALES = { medio: 0.3, alto: 0.6 }
 
 export const formatoNumero = (n, decimales = 0) =>
   n === null || n === undefined ? '—' : Number(n).toLocaleString('es-MX', { maximumFractionDigits: decimales, minimumFractionDigits: 0 })

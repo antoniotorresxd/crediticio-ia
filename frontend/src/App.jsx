@@ -8,15 +8,15 @@ import CargaMasiva from './pages/CargaMasiva'
 import Historial from './pages/Historial'
 
 function NoEncontrada() {
-  return <p className="py-20 text-center text-slate-500">Página no encontrada.</p>
+  return <p className="py-20 font-serif text-gris italic">Página no encontrada.</p>
 }
 
 export default function App() {
   return (
     <div className="min-h-screen">
       <Sidebar />
-      <main className="px-4 py-6 sm:px-6 lg:ml-64 lg:px-10 lg:py-8">
-        <div className="mx-auto max-w-7xl">
+      <main className="px-4 py-8 sm:px-8 lg:ml-72 lg:px-12 lg:py-10">
+        <div className="mx-auto max-w-6xl">
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/explorar" element={<Explorar />} />

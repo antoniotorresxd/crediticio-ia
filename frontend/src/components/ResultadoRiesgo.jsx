@@ -1,58 +1,65 @@
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
 import { RIESGO, formatoNumero } from '../constantes'
-import { BadgeRiesgo } from './ui'
-import { Medidor } from './graficas'
+import { NivelRiesgo } from './ui'
+import { EscalaRiesgo } from './graficas'
 
-const MENSAJES = {
-  Bajo: 'Perfil con baja probabilidad de incumplimiento. Candidato a aprobación.',
-  Medio: 'Perfil con riesgo moderado. Se recomienda revisión adicional o condiciones especiales.',
-  Alto: 'Perfil con alta probabilidad de incumplimiento. Se recomienda rechazar o solicitar garantías.',
+const INTERPRETACION = {
+  Bajo: 'La probabilidad estimada está por debajo del umbral de 0.30. El perfil es compatible con una aprobación.',
+  Medio: 'La probabilidad estimada se encuentra entre 0.30 y 0.60. Se sugiere un análisis adicional antes de decidir.',
+  Alto: 'La probabilidad estimada supera el umbral de 0.60. Se sugiere rechazar o solicitar garantías adicionales.',
 }
 
-/** Muestra el resultado de una evaluación: medidor, nivel de riesgo y factores principales. */
+/** Resultado de una evaluación: probabilidad, escala de riesgo, interpretación y factores. */
 export default function ResultadoRiesgo({ resultado }) {
   const { probabilidad, nivel, factores, modelo } = resultado
   const color = RIESGO[nivel].hex
 
   return (
     <div>
-      <Medidor probabilidad={probabilidad} color={color} />
-      <div className="-mt-2 text-center">
-        <p className="tabular text-4xl font-semibold tracking-tight" style={{ color }}>
-          {(probabilidad * 100).toFixed(1)} %
-        </p>
-        <p className="mt-1 text-sm text-slate-500">Probabilidad de atraso de 90+ días</p>
-        <div className="mt-3 flex items-center justify-center gap-2 text-sm">
-          Riesgo <BadgeRiesgo nivel={nivel} />
+      <div className="flex items-end justify-between gap-4 border-b border-regla pb-4">
+        <div>
+          <p className="rotulo">Probabilidad estimada</p>
+          <p className="tabular mt-1 font-serif text-5xl leading-none font-semibold" style={{ color }}>
+            {(probabilidad * 100).toFixed(1)}<span className="text-2xl"> %</span>
+          </p>
         </div>
-        <p className="mx-auto mt-3 max-w-sm text-sm text-slate-600">{MENSAJES[nivel]}</p>
+        <div className="text-right">
+          <p className="rotulo">Nivel de riesgo</p>
+          <div className="mt-1.5"><NivelRiesgo nivel={nivel} /></div>
+        </div>
       </div>
 
-      <div className="mt-6 border-t border-slate-100 pt-5">
-        <h3 className="text-sm font-semibold text-slate-900">Factores que más influyen</h3>
-        <p className="mb-3 text-xs text-slate-500">Cambio en la probabilidad si la variable tuviera el valor típico (mediana) del dataset.</p>
-        <ul className="space-y-2">
-          {factores.map((f) => {
-            const sube = f.contribucion > 0
-            return (
-              <li key={f.variable} className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5">
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${sube ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'}`}>
-                  {sube ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownRight className="h-4 w-4" />}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-slate-800">{f.nombre}</p>
-                  <p className="text-xs text-slate-500">
-                    Valor: {formatoNumero(f.valor, 2)} · típico: {formatoNumero(f.mediana, 2)}
-                  </p>
-                </div>
-                <span className={`tabular text-sm font-semibold ${sube ? 'text-rose-600' : 'text-emerald-600'}`}>
-                  {sube ? '+' : ''}{(f.contribucion * 100).toFixed(1)} pp
-                </span>
-              </li>
-            )
-          })}
-        </ul>
-        {modelo && <p className="mt-4 text-xs text-slate-400">Modelo: {modelo}</p>}
+      <EscalaRiesgo probabilidad={probabilidad} color={color} />
+
+      <p className="mt-4 font-serif text-[15px] leading-relaxed">{INTERPRETACION[nivel]}</p>
+
+      <div className="mt-6">
+        <p className="font-serif text-[15px]"><span className="font-semibold">Tabla.</span> <span className="italic">Variables con mayor influencia en la estimación</span></p>
+        <table className="tabla mt-2">
+          <thead>
+            <tr>
+              <th>Variable</th>
+              <th className="text-right!">Valor</th>
+              <th className="text-right!">Mediana</th>
+              <th className="text-right!">Efecto</th>
+            </tr>
+          </thead>
+          <tbody>
+            {factores.map((f) => (
+              <tr key={f.variable}>
+                <td className="whitespace-normal!">{f.nombre}</td>
+                <td className="text-right">{formatoNumero(f.valor, 2)}</td>
+                <td className="text-right text-gris">{formatoNumero(f.mediana, 2)}</td>
+                <td className="text-right font-medium" style={{ color: f.contribucion > 0 ? RIESGO.Alto.hex : RIESGO.Bajo.hex }}>
+                  {f.contribucion > 0 ? '+' : '−'}{Math.abs(f.contribucion * 100).toFixed(1)} pp
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 text-xs leading-relaxed text-tenue">
+          Efecto: cambio en la probabilidad (puntos porcentuales) respecto a sustituir la variable por la mediana
+          del conjunto de datos.{modelo && ` Modelo: ${modelo}.`}
+        </p>
       </div>
     </div>
   )

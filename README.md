@@ -1,10 +1,10 @@
 # CrediRiesgo · Sistema de Evaluación de Riesgo Crediticio
 
-Sistema web que estima la **probabilidad de que un cliente caiga en morosidad grave** (atraso de 90 días
+Sistema web, con presentación de informe académico, que estima la **probabilidad de que un cliente caiga en morosidad grave** (atraso de 90 días
 o más en los próximos 2 años) usando Machine Learning sobre el dataset *Give Me Some Credit*.
 
 Incluye un backend en Flask con un modelo de scikit-learn y una base de datos SQLite, y un frontend en
-React tipo dashboard fintech con indicadores, gráficas, explorador de datos, evaluación individual,
+React con estilo de informe académico (figuras y tablas numeradas) que incluye indicadores, gráficas, explorador de datos, evaluación individual,
 carga masiva por CSV e historial de consultas.
 
 ---
@@ -202,18 +202,18 @@ Para la carga masiva hay un archivo de ejemplo en `frontend/public/ejemplo_lote.
 |---|---|
 | Carga de datos | `carga.py` (CSV → limpieza → SQLite al arrancar), `POST /predecir/lote` |
 | Procesamiento | `procesamiento.py` (estadística descriptiva), `modelo.py` (RL vs RF) |
-| Visualización | Páginas Dashboard, Explorar y Modelo (KPI, tablas, Recharts, mapa de correlación) |
-| Interacción | Formulario *Evaluar cliente*, filtros de *Explorar datos*, *Historial*, *Carga masiva* |
+| Visualización | Secciones 1-3: cifras resumen, tablas, figuras con Recharts y mapa de correlación |
+| Interacción | Formulario de evaluación individual, filtros de exploración, registro de consultas y evaluación por lote |
 | Funciones / control / archivos / modularización | Módulos separados por responsabilidad; lectura y escritura de CSV, JSON y joblib; validaciones con `if`/`for` |
 
 ---
 
 ## Capturas sugeridas para el reporte
 
-1. **Dashboard**: tarjetas KPI y gráficas de morosidad por atrasos y edad.
-2. **Explorar datos**: tabla filtrada (por ejemplo, edad 30-40, solo morosos) y matriz de correlación.
-3. **Modelo**: métricas, curva ROC comparando ambos modelos y matriz de confusión.
-4. **Evaluar cliente**: resultado de *Ejemplo alto riesgo* con el medidor en rojo y los factores.
-5. **Carga masiva**: tabla de resultados del CSV de ejemplo con el botón *Descargar CSV*.
-6. **Historial**: lista de consultas con una fila expandida.
+1. **Panorama general**: resumen, cifras clave y Figuras 1-4 (morosidad por atrasos, edad e ingreso).
+2. **Exploración de datos**: Tabla 1 filtrada (por ejemplo, edad 30-40, solo morosos), Tabla 2 de estadística descriptiva y Figura 6 (correlación).
+3. **Modelo predictivo**: metodología, Tabla 3 (comparación), Figura 7 (curva ROC) y Figura 8 (matriz de confusión).
+4. **Evaluación individual**: resultado del caso de ejemplo «riesgo alto» con la escala de probabilidad y la tabla de factores.
+5. **Evaluación por lote**: Tabla 4 con los resultados del CSV de ejemplo y el botón de descarga.
+6. **Registro de consultas**: Tabla 5 con una fila desplegada.
 7. **Terminal**: `docker compose ps` con ambos servicios en estado *healthy*.

@@ -1,80 +1,92 @@
 /**
  * ui.jsx
- * Componentes visuales reutilizables: tarjetas, KPI, estados de carga/error,
- * encabezados de página y etiqueta de nivel de riesgo.
+ * Componentes visuales reutilizables con estilo de informe académico:
+ * encabezados de sección, figuras numeradas, cifras resumen, estados de
+ * carga/error, nivel de riesgo y botones.
  */
-import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react'
 import { RIESGO } from '../constantes'
 
-export function Encabezado({ titulo, descripcion, children }) {
+/** Encabezado de cada página, numerado como una sección del informe. */
+export function Encabezado({ numero, titulo, descripcion, children }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{titulo}</h1>
-        {descripcion && <p className="mt-1 text-sm text-slate-500">{descripcion}</p>}
+    <header className="mb-8 border-b border-tinta pb-5">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          {numero && <p className="rotulo">Sección {numero}</p>}
+          <h1 className="mt-1 font-serif text-[2rem] leading-tight font-semibold tracking-tight">{titulo}</h1>
+          {descripcion && <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-gris">{descripcion}</p>}
+        </div>
+        {children}
       </div>
-      {children}
-    </div>
+    </header>
   )
 }
 
-export function Tarjeta({ titulo, subtitulo, children, className = '', accion }) {
+/** Subtítulo dentro de una página (equivale a un apartado 1.1, 1.2...). */
+export function Apartado({ numero, titulo, children, className = '' }) {
   return (
-    <section className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-sm ${className}`}>
-      {(titulo || accion) && (
-        <div className="mb-4 flex items-start justify-between gap-3">
-          <div>
-            <h2 className="font-semibold text-slate-900">{titulo}</h2>
-            {subtitulo && <p className="mt-0.5 text-xs text-slate-500">{subtitulo}</p>}
-          </div>
-          {accion}
-        </div>
-      )}
+    <section className={className}>
+      <h2 className="mb-4 font-serif text-xl font-semibold">
+        {numero && <span className="mr-2 text-tenue">{numero}</span>}
+        {titulo}
+      </h2>
       {children}
     </section>
   )
 }
 
-export function Kpi({ titulo, valor, detalle, icono: Icono, color = 'indigo' }) {
-  const colores = {
-    indigo: 'bg-indigo-50 text-indigo-600',
-    rose: 'bg-rose-50 text-rose-600',
-    emerald: 'bg-emerald-50 text-emerald-600',
-    amber: 'bg-amber-50 text-amber-600',
-  }
+/**
+ * Figura o tabla numerada. El pie va arriba ("Figura 3. Título") y una nota
+ * opcional abajo, como en un artículo.
+ */
+export function Figura({ tipo = 'Figura', numero, titulo, nota, accion, children, className = '' }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-500">{titulo}</p>
-        {Icono && (
-          <span className={`grid h-9 w-9 place-items-center rounded-xl ${colores[color]}`}>
-            <Icono className="h-5 w-5" />
-          </span>
-        )}
+    <figure className={`border border-regla bg-hoja px-5 pt-4 pb-5 ${className}`}>
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <figcaption className="font-serif text-[15px] leading-snug">
+          {numero && <span className="font-semibold">{tipo} {numero}.</span>} <span className="italic">{titulo}</span>
+        </figcaption>
+        {accion}
       </div>
-      <p className="tabular mt-3 text-3xl font-semibold tracking-tight text-slate-900">{valor}</p>
-      {detalle && <p className="mt-1 text-xs text-slate-500">{detalle}</p>}
+      {children}
+      {nota && <p className="mt-4 border-t border-regla pt-2 text-xs leading-relaxed text-tenue">{nota}</p>}
+    </figure>
+  )
+}
+
+/** Fila de cifras resumen separadas por reglas finas (el hueco de 1px deja ver el color de la regla). */
+export function Cifras({ children }) {
+  return <div className="grid gap-px border-y border-tinta bg-regla sm:grid-cols-2 xl:grid-cols-4">{children}</div>
+}
+
+export function Cifra({ titulo, valor, detalle, color }) {
+  return (
+    <div className="bg-papel px-5 py-4">
+      <p className="rotulo">{titulo}</p>
+      <p className="tabular mt-2 font-serif text-[2rem] leading-none font-semibold" style={color ? { color } : undefined}>
+        {valor}
+      </p>
+      {detalle && <p className="mt-2 text-xs text-gris">{detalle}</p>}
     </div>
   )
 }
 
 export function Cargando({ texto = 'Cargando datos…' }) {
   return (
-    <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
-      <Loader2 className="h-5 w-5 animate-spin text-indigo-500" />
-      {texto}
+    <div className="flex items-center gap-3 py-16 text-sm text-gris">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-regla border-t-acento" />
+      <span className="italic">{texto}</span>
     </div>
   )
 }
 
 export function MensajeError({ mensaje, alReintentar }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 sm:flex-row sm:items-center">
-      <AlertTriangle className="h-5 w-5 shrink-0" />
-      <p className="flex-1">{mensaje}</p>
+    <div className="flex flex-col gap-3 border-l-2 border-alto bg-[#f5e9ea] px-4 py-3 text-sm text-alto sm:flex-row sm:items-center">
+      <p className="flex-1"><span className="font-semibold">Error.</span> {mensaje}</p>
       {alReintentar && (
-        <button onClick={alReintentar} className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-1.5 font-medium ring-1 ring-rose-200 hover:bg-rose-100">
-          <RefreshCw className="h-4 w-4" /> Reintentar
+        <button onClick={alReintentar} className="self-start text-sm font-medium underline underline-offset-2 sm:self-auto">
+          Reintentar
         </button>
       )}
     </div>
@@ -88,9 +100,11 @@ export function Estado({ cargando, error, recargar, children }) {
   return children
 }
 
-export function BadgeRiesgo({ nivel }) {
+/** Nivel de riesgo como texto con un pequeño marcador de color. */
+export function NivelRiesgo({ nivel }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${RIESGO[nivel]?.clase}`}>
+    <span className="inline-flex items-center gap-1.5 text-sm font-medium" style={{ color: RIESGO[nivel]?.hex }}>
+      <span className="h-2 w-2" style={{ background: RIESGO[nivel]?.hex }} />
       {nivel}
     </span>
   )
@@ -98,12 +112,12 @@ export function BadgeRiesgo({ nivel }) {
 
 export function Boton({ children, variante = 'primario', className = '', ...props }) {
   const estilos = {
-    primario: 'bg-indigo-600 text-white hover:bg-indigo-500 shadow-sm disabled:bg-indigo-300',
-    secundario: 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50 disabled:text-slate-300',
+    primario: 'bg-acento text-white hover:bg-[#162b47] disabled:bg-[#8a9bb1]',
+    secundario: 'border border-regla bg-hoja text-tinta hover:border-gris disabled:text-tenue disabled:hover:border-regla',
   }
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed ${estilos[variante]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-[2px] px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed ${estilos[variante]} ${className}`}
       {...props}
     >
       {children}

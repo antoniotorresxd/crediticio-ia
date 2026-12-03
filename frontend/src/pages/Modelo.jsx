@@ -1,71 +1,72 @@
-import { CheckCircle2 } from 'lucide-react'
 import { api } from '../api'
-import { formatoNumero, formatoPorcentaje } from '../constantes'
+import { formatoNumero } from '../constantes'
 import { useDatos } from '../hooks'
-import { Encabezado, Estado, Tarjeta } from '../components/ui'
+import { Apartado, Encabezado, Estado, Figura } from '../components/ui'
 import { CurvaRoc, GraficaImportancia, MatrizConfusion } from '../components/graficas'
 
 const METRICAS = [
-  ['accuracy', 'Exactitud (accuracy)', 'Porcentaje total de predicciones correctas.'],
-  ['precision', 'Precisión', 'De los marcados como morosos, cuántos realmente lo son.'],
-  ['recall', 'Sensibilidad (recall)', 'De los morosos reales, cuántos detecta el modelo.'],
-  ['f1', 'F1-score', 'Media armónica entre precisión y sensibilidad.'],
-  ['roc_auc', 'ROC-AUC', 'Capacidad de ordenar clientes de mayor a menor riesgo (1 = perfecto).'],
+  ['accuracy', 'Exactitud', '(VP + VN) / N'],
+  ['precision', 'Precisión', 'VP / (VP + FP)'],
+  ['recall', 'Sensibilidad', 'VP / (VP + FN)'],
+  ['f1', 'F1', 'Media armónica de precisión y sensibilidad'],
+  ['roc_auc', 'ROC-AUC', 'Área bajo la curva ROC'],
 ]
 
-/** Página del modelo: métricas, matriz de confusión, curva ROC, importancia y comparación. */
+/** Sección 3: metodología, métricas, curva ROC, matriz de confusión e importancia. */
 export default function Modelo() {
   const { datos: m, cargando, error, recargar } = useDatos(() => api.metricas())
 
   return (
     <>
-      <Encabezado titulo="Modelo de Machine Learning"
-        descripcion="Evaluado sobre el 20 % de los datos reservado como conjunto de prueba (división estratificada)." />
+      <Encabezado numero={3} titulo="Modelo predictivo"
+        descripcion="Comparación entre Regresión Logística y Random Forest para clasificar a los solicitantes según su probabilidad de incumplimiento." />
       <Estado cargando={cargando} error={error} recargar={recargar}>
         {m && (
-          <div className="space-y-6">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-2xl bg-slate-900 px-5 py-4 text-sm text-slate-300">
-              <span className="flex items-center gap-2 font-medium text-white">
-                <CheckCircle2 className="h-5 w-5 text-emerald-400" /> Modelo elegido: {m.modelo_elegido}
-              </span>
-              <span>Criterio: mayor {m.criterio}</span>
-              <span>Entrenamiento: {formatoNumero(m.registros_entrenamiento)} · Prueba: {formatoNumero(m.registros_prueba)}</span>
-              <span>Entrenado: {new Date(m.fecha_entrenamiento).toLocaleString('es-MX')}</span>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {METRICAS.map(([clave, titulo, ayuda]) => (
-                <div key={clave} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <p className="text-xs font-medium text-slate-500">{titulo}</p>
-                  <p className="tabular mt-2 text-2xl font-semibold text-slate-900">
-                    {clave === 'roc_auc' ? m[clave].toFixed(3) : formatoPorcentaje(m[clave])}
-                  </p>
-                  <p className="mt-1 text-xs leading-snug text-slate-400">{ayuda}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Tarjeta titulo="Curva ROC" subtitulo="Comparación de ambos modelos contra un clasificador aleatorio">
-                <CurvaRoc curvas={m.curvas_roc} />
-              </Tarjeta>
-              <Tarjeta titulo="Matriz de confusión" subtitulo={`${m.modelo_elegido} · umbral de clasificación ${m.umbral_clasificacion}`}>
-                <MatrizConfusion matriz={m.matriz_confusion} />
-                <p className="mt-4 text-xs leading-relaxed text-slate-500">
-                  Al usar <code>class_weight="balanced"</code> el modelo prioriza detectar morosos (alta sensibilidad) a
-                  costa de más falsos positivos: en crédito suele ser preferible revisar de más que aprobar a un cliente que no pagará.
+          <div className="space-y-12">
+            <Apartado numero="3.1" titulo="Metodología">
+              <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+                <p className="font-serif text-[16px] leading-relaxed">
+                  Los datos depurados se dividieron de forma estratificada en un conjunto de entrenamiento
+                  ({formatoNumero(m.registros_entrenamiento)} registros, 80 %) y uno de prueba
+                  ({formatoNumero(m.registros_prueba)} registros, 20 %), conservando la proporción de morosos en ambos.
+                  Los dos modelos se entrenaron con <code className="font-sans text-sm">class_weight="balanced"</code> para
+                  compensar el desbalance de clases. Se eligió el modelo con mayor área bajo la curva ROC, criterio que
+                  evalúa la capacidad de ordenar a los clientes por riesgo con independencia del umbral de decisión.
                 </p>
-              </Tarjeta>
-            </div>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 self-start border-y border-tinta py-3 text-sm">
+                  <dt className="text-gris">Modelo elegido</dt><dd className="font-medium">{m.modelo_elegido}</dd>
+                  <dt className="text-gris">Criterio</dt><dd>Mayor {m.criterio}</dd>
+                  <dt className="text-gris">Umbral de decisión</dt><dd className="tabular">{m.umbral_clasificacion}</dd>
+                  <dt className="text-gris">Fecha de entrenamiento</dt>
+                  <dd className="tabular">{new Date(m.fecha_entrenamiento).toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' })}</dd>
+                </dl>
+              </div>
+            </Apartado>
 
-            <div className="grid gap-6 lg:grid-cols-2">
-              <Tarjeta titulo="Importancia de variables" subtitulo={m.modelo_elegido}>
+            <Apartado numero="3.2" titulo="Resultados">
+              <p className="mb-2 font-serif text-[15px]">
+                <span className="font-semibold">Tabla 3.</span> <span className="italic">Desempeño de los modelos en el conjunto de prueba</span>
+              </p>
+              <ComparacionModelos filas={m.comparacion} elegido={m.modelo_elegido} />
+
+              <div className="mt-8 grid gap-6 lg:grid-cols-2">
+                <Figura numero={7} titulo="Curva ROC de ambos modelos"
+                  nota={`AUC: ${m.comparacion.map((c) => `${c.modelo} = ${c.roc_auc.toFixed(3)}`).join('; ')}. La diagonal representa un clasificador aleatorio (AUC = 0.5).`}>
+                  <CurvaRoc curvas={m.curvas_roc} elegido={m.modelo_elegido} />
+                </Figura>
+                <Figura numero={8} titulo={`Matriz de confusión — ${m.modelo_elegido}`}
+                  nota="Al ponderar las clases, el modelo privilegia la detección de morosos (sensibilidad) a costa de un mayor número de falsos positivos; en riesgo crediticio, un falso negativo suele ser más costoso que uno positivo.">
+                  <MatrizConfusion matriz={m.matriz_confusion} />
+                </Figura>
+              </div>
+            </Apartado>
+
+            <Apartado numero="3.3" titulo="Importancia de las variables">
+              <Figura numero={9} titulo={`Importancia relativa de las variables — ${m.modelo_elegido}`}
+                nota="Reducción media de la impureza de Gini, normalizada para sumar 100 %.">
                 <GraficaImportancia datos={m.importancia} />
-              </Tarjeta>
-              <Tarjeta titulo="Comparación de modelos" subtitulo="Mismo conjunto de prueba para ambos">
-                <ComparacionModelos filas={m.comparacion} elegido={m.modelo_elegido} />
-              </Tarjeta>
-            </div>
+              </Figura>
+            </Apartado>
           </div>
         )}
       </Estado>
@@ -75,26 +76,24 @@ export default function Modelo() {
 
 function ComparacionModelos({ filas, elegido }) {
   return (
-    <div className="-mx-5 overflow-x-auto">
-      <table className="tabular w-full text-sm">
+    <div className="overflow-x-auto">
+      <table className="tabla">
         <thead>
-          <tr className="border-y border-slate-100 bg-slate-50 text-xs text-slate-500">
-            <th className="px-4 py-2.5 text-left font-medium">Métrica</th>
-            {filas.map((f) => (
-              <th key={f.modelo} className="px-4 py-2.5 text-right font-medium">
-                {f.modelo} {f.modelo === elegido && <span className="ml-1 rounded bg-emerald-50 px-1.5 py-0.5 text-emerald-700">elegido</span>}
-              </th>
-            ))}
+          <tr>
+            <th>Métrica</th>
+            <th>Definición</th>
+            {filas.map((f) => <th key={f.modelo} className="text-right!">{f.modelo}{f.modelo === elegido && ' *'}</th>)}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
-          {METRICAS.map(([clave, titulo]) => {
+        <tbody>
+          {METRICAS.map(([clave, titulo, definicion]) => {
             const mejor = Math.max(...filas.map((f) => f[clave]))
             return (
               <tr key={clave}>
-                <td className="px-4 py-3 text-slate-600">{titulo}</td>
+                <td className="font-medium">{titulo}</td>
+                <td className="text-gris">{definicion}</td>
                 {filas.map((f) => (
-                  <td key={f.modelo} className={`px-4 py-3 text-right ${f[clave] === mejor ? 'font-semibold text-slate-900' : 'text-slate-500'}`}>
+                  <td key={f.modelo} className={`text-right ${f[clave] === mejor ? 'font-semibold' : 'text-gris'}`}>
                     {f[clave].toFixed(4)}
                   </td>
                 ))}
@@ -103,6 +102,7 @@ function ComparacionModelos({ filas, elegido }) {
           })}
         </tbody>
       </table>
+      <p className="mt-2 text-xs text-tenue">* Modelo elegido. En negritas, el mejor valor de cada métrica. VP, VN, FP y FN: verdaderos/falsos positivos y negativos.</p>
     </div>
   )
 }

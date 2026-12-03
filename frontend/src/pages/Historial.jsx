@@ -1,12 +1,11 @@
 import { Fragment, useState } from 'react'
-import { ChevronDown, RefreshCw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
 import { RIESGO, VARIABLES, formatoNumero } from '../constantes'
 import { useDatos } from '../hooks'
-import { BadgeRiesgo, Boton, Encabezado, Estado, Tarjeta } from '../components/ui'
+import { Boton, Encabezado, Estado, NivelRiesgo } from '../components/ui'
 
-/** Historial de evaluaciones individuales guardadas en SQLite. */
+/** Sección 6: evaluaciones individuales guardadas en SQLite. */
 export default function Historial() {
   const { datos, cargando, error, recargar } = useDatos(() => api.historial())
   const [filtro, setFiltro] = useState('')
@@ -16,66 +15,69 @@ export default function Historial() {
 
   return (
     <>
-      <Encabezado titulo="Historial de consultas" descripcion="Evaluaciones realizadas desde el formulario, de la más reciente a la más antigua.">
+      <Encabezado numero={6} titulo="Registro de consultas"
+        descripcion="Evaluaciones individuales almacenadas en la base de datos, ordenadas de la más reciente a la más antigua. Seleccione una fila para ver el detalle.">
         <div className="flex gap-2">
           <select value={filtro} onChange={(e) => setFiltro(e.target.value)} className="entrada w-auto">
             <option value="">Todos los niveles</option>
             {Object.keys(RIESGO).map((n) => <option key={n} value={n}>Riesgo {n.toLowerCase()}</option>)}
           </select>
-          <Boton variante="secundario" onClick={recargar}><RefreshCw className="h-4 w-4" /> Actualizar</Boton>
+          <Boton variante="secundario" onClick={recargar}>Actualizar</Boton>
         </div>
       </Encabezado>
 
-      <Tarjeta>
-        <Estado cargando={cargando} error={error} recargar={recargar}>
-          {filas.length === 0 ? (
-            <div className="py-12 text-center text-sm text-slate-500">
-              No hay consultas todavía. <Link to="/evaluar" className="font-medium text-indigo-600">Evalúa un cliente</Link>.
-            </div>
-          ) : (
-            <div className="-mx-5 overflow-x-auto">
-              <table className="tabular w-full text-sm">
+      <Estado cargando={cargando} error={error} recargar={recargar}>
+        {filas.length === 0 ? (
+          <p className="border-y border-tinta py-12 text-center font-serif text-gris italic">
+            No hay consultas registradas. <Link to="/evaluar" className="text-acento underline underline-offset-2">Realizar una evaluación</Link>.
+          </p>
+        ) : (
+          <>
+            <p className="mb-2 font-serif text-[15px]">
+              <span className="font-semibold">Tabla 5.</span> <span className="italic">Consultas registradas (n = {filas.length})</span>
+            </p>
+            <div className="overflow-x-auto">
+              <table className="tabla">
                 <thead>
-                  <tr className="border-y border-slate-100 bg-slate-50 text-left text-xs text-slate-500">
-                    <th className="px-4 py-2.5 font-medium">#</th>
-                    <th className="px-4 py-2.5 font-medium">Fecha</th>
-                    <th className="px-4 py-2.5 font-medium">Edad</th>
-                    <th className="px-4 py-2.5 font-medium">Ingreso</th>
-                    <th className="px-4 py-2.5 font-medium">Probabilidad</th>
-                    <th className="px-4 py-2.5 font-medium">Riesgo</th>
-                    <th className="px-4 py-2.5 font-medium">Factor principal</th>
+                  <tr>
+                    <th>N.º</th>
+                    <th>Fecha y hora</th>
+                    <th className="text-right!">Edad</th>
+                    <th className="text-right!">Ingreso</th>
+                    <th className="text-right!">Probabilidad</th>
+                    <th>Riesgo</th>
+                    <th>Factor principal</th>
                     <th />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {filas.map((p) => (
                     <Fragment key={p.id}>
-                      <tr className="cursor-pointer hover:bg-slate-50/70" onClick={() => setAbierta(abierta === p.id ? null : p.id)}>
-                        <td className="px-4 py-2.5 text-slate-400">{p.id}</td>
-                        <td className="whitespace-nowrap px-4 py-2.5 text-slate-600">{p.fecha}</td>
-                        <td className="px-4 py-2.5 text-slate-600">{formatoNumero(p.datos.age)}</td>
-                        <td className="px-4 py-2.5 text-slate-600">{p.datos.MonthlyIncome == null ? '—' : `$${formatoNumero(p.datos.MonthlyIncome)}`}</td>
-                        <td className="px-4 py-2.5 font-semibold" style={{ color: RIESGO[p.nivel].hex }}>{(p.probabilidad * 100).toFixed(1)} %</td>
-                        <td className="px-4 py-2.5"><BadgeRiesgo nivel={p.nivel} /></td>
-                        <td className="whitespace-nowrap px-4 py-2.5 text-slate-600">{p.factores[0]?.nombre}</td>
-                        <td className="px-4 py-2.5 text-slate-400">
-                          <ChevronDown className={`h-4 w-4 transition ${abierta === p.id ? 'rotate-180' : ''}`} />
-                        </td>
+                      <tr className="cursor-pointer hover:bg-[#f4f1ea]" onClick={() => setAbierta(abierta === p.id ? null : p.id)}>
+                        <td className="text-tenue">{p.id}</td>
+                        <td>{p.fecha}</td>
+                        <td className="text-right">{formatoNumero(p.datos.age)}</td>
+                        <td className="text-right">{p.datos.MonthlyIncome == null ? '—' : formatoNumero(p.datos.MonthlyIncome)}</td>
+                        <td className="text-right font-semibold" style={{ color: RIESGO[p.nivel].hex }}>{(p.probabilidad * 100).toFixed(1)} %</td>
+                        <td><NivelRiesgo nivel={p.nivel} /></td>
+                        <td className="text-gris">{p.factores[0]?.nombre}</td>
+                        <td className="text-right text-xs text-acento">{abierta === p.id ? 'Ocultar' : 'Detalle'}</td>
                       </tr>
                       {abierta === p.id && (
-                        <tr className="bg-slate-50/60">
-                          <td colSpan={8} className="px-4 py-4">
-                            <div className="grid gap-x-6 gap-y-2 text-xs sm:grid-cols-2 lg:grid-cols-5">
+                        <tr className="bg-hoja">
+                          <td colSpan={8} className="px-6! py-4! whitespace-normal!">
+                            <dl className="grid gap-x-8 gap-y-2 text-xs sm:grid-cols-2 lg:grid-cols-5">
                               {VARIABLES.map((v) => (
                                 <div key={v.clave}>
-                                  <p className="text-slate-400">{v.nombre}</p>
-                                  <p className="font-medium text-slate-700">{p.datos[v.clave] == null ? 'Sin dato (mediana)' : formatoNumero(p.datos[v.clave], 3)}</p>
+                                  <dt className="text-gris">{v.nombre}</dt>
+                                  <dd className="tabular font-medium">{p.datos[v.clave] == null ? 'Sin dato (mediana)' : formatoNumero(p.datos[v.clave], 3)}</dd>
                                 </div>
                               ))}
-                            </div>
-                            <p className="mt-3 text-xs text-slate-500">
-                              Factores: {p.factores.map((f) => `${f.nombre} (${f.contribucion > 0 ? '+' : ''}${(f.contribucion * 100).toFixed(1)} pp)`).join(' · ')}
-                              {' '}· Modelo: {p.modelo}
+                            </dl>
+                            <p className="mt-3 border-t border-regla pt-2 text-xs text-gris">
+                              <span className="font-medium text-tinta">Factores:</span>{' '}
+                              {p.factores.map((f) => `${f.nombre} (${f.contribucion > 0 ? '+' : '−'}${Math.abs(f.contribucion * 100).toFixed(1)} pp)`).join('; ')}.
+                              {' '}Modelo: {p.modelo}.
                             </p>
                           </td>
                         </tr>
@@ -85,9 +87,9 @@ export default function Historial() {
                 </tbody>
               </table>
             </div>
-          )}
-        </Estado>
-      </Tarjeta>
+          </>
+        )}
+      </Estado>
     </>
   )
 }
