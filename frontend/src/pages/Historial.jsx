@@ -33,7 +33,7 @@ export default function Historial() {
               No hay consultas todavía. <Link to="/evaluar" className="font-medium text-acento hover:underline">Evaluar un cliente</Link>
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="tabla-scroll">
               <table className="tabla">
                 <thead>
                   <tr>

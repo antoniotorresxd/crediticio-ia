@@ -114,9 +114,9 @@ function Resultados({ resultado }) {
         accion={<a href={resultado.descarga} download><Boton><Download className="h-4 w-4" /> Descargar CSV</Boton></a>}
         nota="Un guion (—) indica un valor faltante, que se completó con la mediana antes de evaluar."
       >
-        <div className="max-h-[560px] overflow-auto">
+        <div className="tabla-scroll">
           <table className="tabla">
-            <thead className="sticky top-0">
+            <thead>
               <tr>
                 <th className="pl-5!">ID</th>
                 <th className="text-right!">Probabilidad</th>

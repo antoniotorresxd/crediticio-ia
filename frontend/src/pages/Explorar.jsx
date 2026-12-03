@@ -109,7 +109,7 @@ function TablaRegistros({ datos }) {
     return <p className="py-12 text-center text-sm text-gris">No hay registros con esos filtros.</p>
   }
   return (
-    <div className="overflow-x-auto">
+    <div className="tabla-scroll">
       <table className="tabla">
         <thead>
           <tr>
@@ -163,7 +163,7 @@ function Descriptivas({ filas }) {
   const columnas = [['media', 'Media'], ['desviacion', 'D. E.'], ['minimo', 'Mín.'], ['q1', 'Q1'],
     ['mediana', 'Mediana'], ['q3', 'Q3'], ['maximo', 'Máx.']]
   return (
-    <div className="overflow-x-auto">
+    <div className="tabla-scroll">
       <table className="tabla">
         <thead>
           <tr>
