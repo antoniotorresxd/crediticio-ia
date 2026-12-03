@@ -1,0 +1,39 @@
+# Sistema de Evaluación de Riesgo Crediticio
+# Uso: docker compose up --build   ->   http://localhost:3000
+services:
+  api:
+    build: ./backend
+    container_name: crediticio-api
+    environment:
+      - TZ=${TZ:-America/Mexico_City}   # hora local para el historial de consultas
+    volumes:
+      - ./data:/app/data:ro          # CSV original (solo lectura)
+      - modelos:/app/models          # modelo.joblib y metricas.json
+      - basedatos:/app/db            # SQLite y CSV exportados
+    healthcheck:
+      # La imagen slim no trae curl, así que se usa Python para consultar /api/health
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/api/health', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 5
+      start_period: 180s             # la primera vez importa el CSV y entrena el modelo
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    container_name: crediticio-web
+    ports:
+      - "3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  modelos:
+  basedatos:
